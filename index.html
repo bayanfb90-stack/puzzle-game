@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نكمّل الصورة معًا</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#f4f7fb;
+}
+
+header{
+  background:#ffffff;
+  padding:12px;
+  text-align:center;
+  box-shadow:0 2px 4px rgba(0,0,0,.05);
+}
+
+header h1{
+  margin:5px 0;
+  font-size:20px;
+}
+
+header p{
+  margin:0;
+  font-size:13px;
+  color:#555;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap:6px;
+  padding:12px;
+}
+
+.tile{
+  background:#e3e9f1;
+  height:42px;
+  border-radius:6px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  cursor:pointer;
+  user-select:none;
+}
+
+.tile.locked{
+  background:#6aa6c8;
+  color:#fff;
+  cursor:default;
+}
+
+/* نافذة منبثقة */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.4);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.card{
+  background:#fff;
+  border-radius:14px;
+  padding:16px;
+  max-width:320px;
+  width:100%;
+  text-align:center;
+}
+
+.card h3{
+  margin:0 0 8px;
+}
+
+.card p{
+  font-size:14px;
+  color:#444;
+}
+
+.card input{
+  width:100%;
+  padding:8px;
+  margin:8px 0;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+.card button{
+  width:100%;
+  padding:9px;
+  margin-top:6px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+}
+
+.save{
+  background:#6aa6c8;
+  color:#fff;
+}
+
+.close{
+  background:#eee;
+}
+
+@media(max-width:600px){
+  .grid{
+    grid-template-columns: repeat(10, 1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🧩 نكمّل الصورة معًا</h1>
+  <p>اضغط على أي قطعة، تعرّف على قيمة أو معلومة، ثم أضف اسمك</p>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<div class="modal" id="modal">
+  <div class="card">
+    <h3 id="infoTitle">قيمة من قيم الجمعية</h3>
+    <p id="infoText">التمكين، الشمولية، العمل بروح الفريق</p>
+
+    <input type="text" id="nameInput" placeholder="اكتب اسمك هنا">
+
+    <button class="save" onclick="saveName()">أضف اسمك</button>
+    <button class="close" onclick="closeModal()">إغلاق</button>
+  </div>
+</div>
+
+<script>
+const grid = document.getElementById("grid");
+const modal = document.getElementById("modal");
+const nameInput = document.getElementById("nameInput");
+let activeTile = null;
+
+// محتوى تجريبي (سنبدله بقيم ورسالة الجمعية)
+const contents = [
+  {title:"قيمة", text:"التمكين"},
+  {title:"قيمة", text:"الشمولية"},
+  {title:"قيمة", text:"التكامل"},
+  {title:"رسالتنا", text:"دعم وتمكين أطفال التوحد وأسرهم"},
+  {title:"هدفنا", text:"تحسين جودة الحياة"},
+  {title:"هل تعلم؟", text:"كل قسم يكمل الآخر"}
+];
+
+// إنشاء 300 مربع
+for(let i=0;i<300;i++){
+  const tile = document.createElement("div");
+  tile.className = "tile";
+  tile.textContent = i + 1;
+
+  tile.onclick = ()=>{
+    if(tile.classList.contains("locked")) return;
+
+    activeTile = tile;
+    const c = contents[i % contents.length];
+    document.getElementById("infoTitle").textContent = c.title;
+    document.getElementById("infoText").textContent = c.text;
+    nameInput.value = "";
+    modal.style.display = "flex";
+  };
+
+  grid.appendChild(tile);
+}
+
+function saveName(){
+  const name = nameInput.value.trim();
+  if(!name) return;
+
+  activeTile.textContent = name;
+  activeTile.classList.add("locked");
+  modal.style.display = "none";
+}
+
+function closeModal(){
+  modal.style.display = "none";
+}
+</script>
+
+</body>
+</html>
